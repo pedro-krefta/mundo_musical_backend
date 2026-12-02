@@ -24,7 +24,7 @@ Content-Type: {{contentType}}
 
 {
   "nome": "Admin Loja",
-  "email": "admin@loja.com",
+  "email": "admin@gmail.com",
   "senha": "admin123",
   "cpf": "107.249.929-01",
   "telefone": "11999999999",

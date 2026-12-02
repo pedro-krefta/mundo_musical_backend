@@ -5,34 +5,100 @@ const Produto = require('../models/produto')
 const Pagamento = require('../models/pagamento')
 const Entrega = require('../models/entrega')
 const Usuario = require('../models/usuario')
+const Cupom = require('../models/cupom')
+const CupomPedido = require('../models/cupompedido')
 const conn = require('../db/conn')
 
+const erroNegocio = (message, status = 400) => Object.assign(new Error(message), { status })
+const arredondar = (n) => Math.round(n * 100) / 100
+const dataISO = (v) => (v instanceof Date ? v.toISOString() : String(v)).slice(0, 10)
+const hojeISO = () => {
+    const d = new Date()
+    const p = (n) => String(n).padStart(2, '0')
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
+
+// O servidor é a fonte da verdade: preço vem do produto, o total é calculado aqui
+// e o cupom é validado aqui. O cliente só envia: idUsuario, idEndereco, itens
+// (idProduto + quantidade) e, opcionalmente, codigoCupom.
 const cadastrar = async (req, res) => {
-    const { itens, ...dadosPedido } = req.body
+    const { itens, codigoCupom, idUsuario, idEndereco } = req.body
+
+    if (!Array.isArray(itens) || itens.length === 0) {
+        return res.status(400).json({ message: 'O pedido precisa ter pelo menos um item' })
+    }
+
     const t = await conn.transaction()
     try {
-        const pedido = await Pedido.create(dadosPedido, { transaction: t })
+        let subtotal = 0
+        const linhas = []
 
-        if (Array.isArray(itens) && itens.length > 0) {
-            for (const item of itens) {
-                const { idProduto, quantidade, precoUnitario } = item
-
-                const estoque = await Estoque.findOne({ where: { idProduto }, transaction: t })
-                if (estoque) {
-                    if (estoque.quantidadeDisponivel < quantidade) {
-                        throw new Error(`Estoque insuficiente para o produto ${idProduto}`)
-                    }
-                    estoque.quantidadeDisponivel -= quantidade
-                    await estoque.save({ transaction: t })
-                }
-
-                await ItemPedido.create({
-                    idPedido: pedido.codPedido,
-                    idProduto,
-                    quantidade,
-                    precoUnitario
-                }, { transaction: t })
+        for (const item of itens) {
+            const idProduto = item.idProduto
+            const quantidade = Number(item.quantidade)
+            if (!Number.isInteger(quantidade) || quantidade < 1) {
+                throw erroNegocio('Quantidade inválida em um dos itens')
             }
+
+            const produto = await Produto.findByPk(idProduto, { transaction: t })
+            if (!produto) throw erroNegocio(`Produto ${idProduto} não encontrado`, 404)
+            if (produto.ativo === false) throw erroNegocio(`O produto "${produto.nomeProduto}" não está disponível`)
+
+            const estoque = await Estoque.findOne({
+                where: { idProduto },
+                transaction: t,
+                lock: t.LOCK.UPDATE
+            })
+            if (!estoque) throw erroNegocio(`O produto "${produto.nomeProduto}" não tem estoque cadastrado`)
+            if (estoque.quantidadeDisponivel < quantidade) {
+                throw erroNegocio(`Estoque insuficiente para "${produto.nomeProduto}" (disponível: ${estoque.quantidadeDisponivel})`)
+            }
+            estoque.quantidadeDisponivel -= quantidade
+            await estoque.save({ transaction: t })
+
+            const precoUnitario = Number(produto.preco)
+            subtotal += precoUnitario * quantidade
+            linhas.push({ idProduto, quantidade, precoUnitario })
+        }
+
+        subtotal = arredondar(subtotal)
+
+        // Cupom (opcional)
+        let cupom = null
+        let desconto = 0
+        if (codigoCupom && String(codigoCupom).trim()) {
+            cupom = await Cupom.findOne({
+                where: { codigoCupom: String(codigoCupom).trim() },
+                transaction: t
+            })
+            if (!cupom) throw erroNegocio('Cupom não encontrado', 404)
+            if (cupom.ativo === false) throw erroNegocio('Este cupom está inativo')
+            if (cupom.dataValidade && dataISO(cupom.dataValidade) < hojeISO()) {
+                throw erroNegocio('Este cupom está vencido')
+            }
+            if (cupom.quantidadeUsoMaxima) {
+                const usos = await CupomPedido.count({ where: { idCupom: cupom.codCupom }, transaction: t })
+                if (usos >= cupom.quantidadeUsoMaxima) throw erroNegocio('Este cupom atingiu o limite de usos')
+            }
+            const valor = Number(cupom.valorDesconto)
+            desconto = cupom.tipoDesconto === 'PERCENTUAL' ? subtotal * valor / 100 : valor
+            desconto = arredondar(Math.min(subtotal, Math.max(0, desconto)))
+        }
+
+        const valorTotal = arredondar(subtotal - desconto)
+
+        const pedido = await Pedido.create({ idUsuario, idEndereco, valorTotal }, { transaction: t })
+
+        for (const linha of linhas) {
+            await ItemPedido.create({ idPedido: pedido.codPedido, ...linha }, { transaction: t })
+        }
+
+        if (cupom) {
+            await CupomPedido.create({
+                idCupom: cupom.codCupom,
+                idPedido: pedido.codPedido,
+                valorDescontoAplicado: desconto
+            }, { transaction: t })
         }
 
         await t.commit()
@@ -43,9 +109,9 @@ const cadastrar = async (req, res) => {
 
         res.status(201).json({ message: 'Pedido criado com sucesso', pedido: pedidoCompleto })
     } catch (err) {
-        await t.rollback()
+        if (!t.finished) await t.rollback()
         console.error('Erro ao criar pedido:', err)
-        res.status(500).json({ message: err.message || 'Erro ao criar pedido' })
+        res.status(err.status || 500).json({ message: err.status ? err.message : 'Erro ao criar pedido' })
     }
 }
 

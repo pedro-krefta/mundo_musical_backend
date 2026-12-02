@@ -63,7 +63,11 @@ const Produto = db.define('produto', {
             key: 'codFornecedor'
         },
         onDelete: 'SET NULL'
-    }
+    },
+    img: {
+        type: DataTypes.STRING,
+        allowNull: false
+    },
 }, {
     timestamps: false,
     tableName: 'produtos'

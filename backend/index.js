@@ -46,8 +46,8 @@ const ItemCompraFornecedorController = require('./controller/itemCompraFornecedo
 app.post('/login', UsuarioController.login)
 app.post('/usuarios', UsuarioController.cadastrar)
 
-app.get('/usuarios', authMiddleware, UsuarioController.listar)
-app.get('/usuarios/nome/:nome', authMiddleware, UsuarioController.consultarNome)
+app.get('/usuarios', authMiddleware, adminMiddleware, UsuarioController.listar)
+app.get('/usuarios/nome/:nome', authMiddleware, adminMiddleware, UsuarioController.consultarNome)
 app.get('/usuarios/:id', authMiddleware, UsuarioController.consultarPK)
 app.get('/usuarios/:id/completo', authMiddleware, UsuarioController.consultarCompleto)
 app.put('/usuarios/:id', authMiddleware, adminMiddleware, UsuarioController.atualizar)
@@ -57,7 +57,7 @@ app.delete('/usuarios/:id', authMiddleware, adminMiddleware, UsuarioController.a
 // ENDEREÇOS
 // ============================================
 app.post('/enderecos', authMiddleware, EnderecoController.cadastrar)
-app.get('/enderecos', authMiddleware, EnderecoController.listar)
+app.get('/enderecos', authMiddleware, adminMiddleware, EnderecoController.listar)
 app.get('/enderecos/:id', authMiddleware, EnderecoController.consultarPK)
 app.get('/usuarios/:idUsuario/enderecos', authMiddleware, EnderecoController.listarPorUsuario)
 app.put('/enderecos/:id', authMiddleware, EnderecoController.atualizar)
@@ -152,7 +152,7 @@ app.put('/carrinhos/:id', authMiddleware, CarrinhoController.atualizarStatus)
 // ITENS DO CARRINHO
 // ============================================
 app.post('/itens-carrinho', authMiddleware, ItemCarrinhoController.cadastrar)
-app.get('/itens-carrinho', authMiddleware, ItemCarrinhoController.listar)
+app.get('/itens-carrinho', authMiddleware, adminMiddleware, ItemCarrinhoController.listar)
 app.get('/itens-carrinho/:id', authMiddleware, ItemCarrinhoController.consultarPK)
 app.get('/carrinhos/:idCarrinho/itens', authMiddleware, ItemCarrinhoController.listarPorCarrinho)
 app.put('/itens-carrinho/:id', authMiddleware, ItemCarrinhoController.atualizar)
@@ -162,12 +162,12 @@ app.delete('/itens-carrinho/:id', authMiddleware, ItemCarrinhoController.apagar)
 // PEDIDOS
 // ============================================
 app.post('/pedidos', authMiddleware, PedidoController.cadastrar)
-app.get('/pedidos', authMiddleware, PedidoController.listar)
+app.get('/pedidos', authMiddleware, adminMiddleware, PedidoController.listar)
 app.get('/pedidos/:id', authMiddleware, PedidoController.consultarPK)
 app.get('/pedidos/:id/completo', authMiddleware, PedidoController.consultarCompleto)
 app.get('/usuarios/:idUsuario/pedidos', authMiddleware, PedidoController.listarPorUsuario)
-app.put('/pedidos/:id', authMiddleware, PedidoController.atualizar)
-app.delete('/pedidos/:id', authMiddleware, PedidoController.apagar)
+app.put('/pedidos/:id', authMiddleware, adminMiddleware, PedidoController.atualizar)
+app.delete('/pedidos/:id', authMiddleware, adminMiddleware, PedidoController.apagar)
 
 // ============================================
 // ITENS DO PEDIDO
@@ -180,14 +180,14 @@ app.get('/itens-pedido/:id', authMiddleware, ItemPedidoController.consultarPK)
 // ============================================
 app.post('/pagamentos', authMiddleware, PagamentoController.criar)
 app.get('/pedidos/:idPedido/pagamento', authMiddleware, PagamentoController.consultarpedido)
-app.put('/pagamentos/:id', authMiddleware, PagamentoController.atualizarStatus)
+app.put('/pagamentos/:id', authMiddleware, adminMiddleware, PagamentoController.atualizarStatus)
 
 // ============================================
 // ENTREGAS
 // ============================================
 app.post('/entregas', authMiddleware, EntregaController.criar)
 app.get('/pedidos/:idPedido/entrega', authMiddleware, EntregaController.consultarpedido)
-app.put('/entregas/:id', authMiddleware, EntregaController.atualizarStatus)
+app.put('/entregas/:id', authMiddleware, adminMiddleware, EntregaController.atualizarStatus)
 
 // ============================================
 // AVALIAÇÕES
@@ -202,7 +202,7 @@ app.delete('/avaliacoes/:id', authMiddleware, AvaliacaoController.apagar)
 // CUPONS
 // ============================================
 app.post('/cupons', authMiddleware, adminMiddleware, CupomController.cadastrar)
-app.get('/cupons', authMiddleware, CupomController.listar)
+app.get('/cupons', authMiddleware, adminMiddleware, CupomController.listar)
 app.get('/cupons/codigo/:codigo', authMiddleware, CupomController.consultarCodigo)
 app.get('/cupons/:id', authMiddleware, CupomController.consultarPK)
 app.put('/cupons/:id', authMiddleware, adminMiddleware, CupomController.atualizar)
@@ -210,16 +210,17 @@ app.delete('/cupons/:id', authMiddleware, adminMiddleware, CupomController.apaga
 
 // ============================================
 // CUPONS APLICADOS AO PEDIDO
+// (o cupom do cliente agora é aplicado dentro de POST /pedidos via "codigoCupom")
 // ============================================
-app.post('/cupons-pedido', authMiddleware, CupomPedidoController.aplicar)
+app.post('/cupons-pedido', authMiddleware, adminMiddleware, CupomPedidoController.aplicar)
 app.get('/pedidos/:idPedido/cupons', authMiddleware, CupomPedidoController.listarPorPedido)
-app.delete('/cupons-pedido/:id', authMiddleware, CupomPedidoController.remover)
+app.delete('/cupons-pedido/:id', authMiddleware, adminMiddleware, CupomPedidoController.remover)
 
 // ============================================
 // FAVORITOS
 // ============================================
 app.post('/favoritos', authMiddleware, FavoritoController.cadastrar)
-app.get('/favoritos', authMiddleware, FavoritoController.listar)
+app.get('/favoritos', authMiddleware, adminMiddleware, FavoritoController.listar)
 app.get('/favoritos/:id', authMiddleware, FavoritoController.consultarPK)
 app.get('/usuarios/:idUsuario/favoritos', authMiddleware, FavoritoController.listarPorUsuario)
 app.delete('/favoritos/:id', authMiddleware, FavoritoController.apagar)
@@ -252,7 +253,38 @@ app.get('/', (req, res) => {
     res.status(200).json({ message: 'teste de aplicação rodando' })
 })
 
+// Rota inexistente -> JSON (em vez de HTML)
+app.use((req, res) => {
+    res.status(404).json({ message: 'Rota não encontrada' })
+})
+
+// Erros não tratados (ex.: JSON inválido no corpo) -> JSON
+app.use((err, req, res, next) => {
+    if (err.type === 'entity.parse.failed') {
+        return res.status(400).json({ message: 'JSON inválido no corpo da requisição' })
+    }
+    console.error('Erro não tratado:', err)
+    res.status(500).json({ message: 'Erro interno do servidor' })
+})
+
+// Produtos cadastrados antes de existir estoque ficavam sem registro em "estoque"
+// e não podiam ser colocados no carrinho. Ao iniciar, cria o estoque que falta.
+// Quantidade inicial: variável ESTOQUE_PADRAO do .env (padrão 10; use 0 para criar zerado).
+async function criarEstoqueFaltante() {
+    const Produto = require('./models/produto')
+    const Estoque = require('./models/estoque')
+    const padrao = Math.max(0, parseInt(process.env.ESTOQUE_PADRAO ?? '10', 10) || 0)
+    const [produtos, estoques] = await Promise.all([Produto.findAll(), Estoque.findAll()])
+    const comEstoque = new Set(estoques.map(e => e.idProduto))
+    const faltando = produtos.filter(p => !comEstoque.has(p.codProduto))
+    for (const p of faltando) {
+        await Estoque.create({ idProduto: p.codProduto, quantidadeDisponivel: padrao, quantidadeMinima: 0 })
+    }
+    if (faltando.length) console.log(`Estoque criado para ${faltando.length} produto(s) sem estoque (quantidade ${padrao} cada).`)
+}
+
 conn.sync()
+    .then(() => criarEstoqueFaltante())
     .then(() => {
         app.listen(PORT, hostname, () => {
             console.log(`Servidor rodando em http://${hostname}:${PORT}`)

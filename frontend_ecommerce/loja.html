@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mundo Musical | Loja</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="loja.html">♫ Mundo Musical</a>
+    <nav><a class="nav-active" href="loja.html">Loja</a><a href="pedidos.html">Meus pedidos</a><a href="carrinho.html">Carrinho <span id="cartCount" class="count">0</span></a></nav>
+    <div class="user-area"><span id="userName"></span><button id="logout" class="btn btn-outline btn-small">Sair</button></div>
+  </header>
+  <main class="container">
+    <section class="hero">
+      <div><span class="eyebrow">MUNDO MUSICAL</span><h1>Encontre o seu próximo som.</h1><p>Explore instrumentos e acessórios para sua música.</p></div>
+      <div class="hero-symbol">♫</div>
+    </section>
+    <div class="section-heading"><div><span class="eyebrow">CATÁLOGO</span><h2>Todos os produtos</h2></div><input id="busca" class="search" placeholder="Buscar produto..."></div>
+    <p id="lojaMsg" class="message"></p>
+    <section id="produtos" class="product-grid"></section>
+  </main>
+  <script src="js/api.js"></script>
+  <script src="js/loja.js"></script>
+</body>
+</html>

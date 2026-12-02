@@ -1,0 +1,130 @@
+
+### ============================================
+### VARIAVEIS
+### ============================================
+
+@baseUrl = http://localhost:3000
+@contentType = application/json
+@adminToken = {{loginAdmin.response.body.$.token}}
+
+### ============================================
+### 1. CADASTRAR ADMINISTRADOR
+### ============================================
+
+POST {{baseUrl}}/usuarios
+Content-Type: {{contentType}}
+
+{
+    "nome": "Admin Loja",
+    "email": "admin@gmail.com",
+    "senha": "admin123",
+    "cpf": "107.249.929-01",
+    "telefone": "11999999999",
+    "tipoUsuario": "ADMIN",
+    "dataNascimento": "1990-01-01"
+}
+
+### ============================================
+### 2. LOGIN DO ADMINISTRADOR
+### ============================================
+
+# @name loginAdmin
+POST {{baseUrl}}/login
+Content-Type: {{contentType}}
+
+{
+    "email": "admin@gmail.com",
+    "senha": "admin123"
+}
+
+### ============================================
+### 3. CADASTRAR CATEGORIA
+### ============================================
+
+POST {{baseUrl}}/categorias
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+    "nomeCategoria": "Guitarras",
+    "descricao": "Instrumentos de cordas dedilhadas"
+}
+
+### ============================================
+### 4. CADASTRAR MARCA
+### ============================================
+
+POST {{baseUrl}}/marcas
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+    "nomeMarca": "Fender",
+    "paisOrigem": "Estados Unidos",
+    "descricao": "Fabricante de guitarras e amplificadores"
+}
+
+### ============================================
+### 5. CADASTRAR FORNECEDOR
+### ============================================
+
+POST {{baseUrl}}/fornecedores
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+    "razaoSocial": "Musical Instrumentos Ltda",
+    "cnpj": "12345678000190",
+    "email": "contato@musical.com.br",
+    "telefone": "1133333333",
+    "endereco": "Rua do Comércio, 456",
+    "contatoResponsavel": "Carlos Pereira"
+}
+
+### ============================================
+### 6. LISTAR CATEGORIAS
+### ============================================
+
+GET {{baseUrl}}/categorias
+Authorization: Bearer {{adminToken}}
+
+### ============================================
+### 7. LISTAR MARCAS
+### ============================================
+
+GET {{baseUrl}}/marcas
+Authorization: Bearer {{adminToken}}
+
+### ============================================
+### 8. LISTAR FORNECEDORES
+### ============================================
+
+GET {{baseUrl}}/fornecedores
+Authorization: Bearer {{adminToken}}
+
+### ============================================
+### 9. CADASTRAR PRODUTO
+### ============================================
+
+POST {{baseUrl}}/produtos
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+    "nomeProduto": "Guitarra Stratocaster",
+    "descricao": "Guitarra elétrica clássica com corpo em alder",
+    "preco": 3500.00,
+    "sku": "GUIT-STRAT-001",
+    "idCategoria": 1,
+    "idMarca": 1,
+    "idFornecedor": 1,
+    "ativo": true,
+    "img": "https://images.tcdn.com.br/img/img_prod/1433778/guitarra_eletrica_6_cordas_strato_hss_vermelha_str_240hss_rd_sonoros_8219_1_b4dc9f8eb374594cc4ea7b813a78482a.jpg"
+}
+
+### ============================================
+### 10. CONFERIR PRODUTOS CADASTRADOS
+### ============================================
+
+GET {{baseUrl}}/produtos
+Authorization: Bearer {{adminToken}}

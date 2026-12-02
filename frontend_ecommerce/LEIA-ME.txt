@@ -1,0 +1,32 @@
+FRONTEND - MUNDO MUSICAL
+
+1. Extraia a pasta frontend_ecommerce.
+2. Deixe a pasta frontend_ecommerce ao lado da pasta backend (ou em qualquer lugar).
+3. Inicie o backend com npm start. Ele precisa estar em http://localhost:3000.
+4. Abra a pasta do frontend no VS Code e execute index.html com Live Server.
+   Evite abrir diretamente com file://.
+5. Cadastre um usuário com CPF válido. O cadastro cria o cliente e, em seguida,
+   o frontend realiza o login automaticamente.
+6. Depois do login, você vai para loja.html. Adicione produtos e abra o carrinho.
+
+PÁGINAS
+- index.html: cadastro e login
+- loja.html: catálogo e adicionar produtos
+- carrinho.html: quantidades, remoção, cupom, endereço e finalizar compra
+- pedidos.html: lista dos pedidos do usuário
+
+IMPORTANTE SOBRE O BACKEND
+- A API foi configurada para http://localhost:3000 no arquivo js/api.js.
+- O backend retorna o token no login e o frontend envia Authorization: Bearer TOKEN.
+- O cadastro envia tipoUsuario: CLIENTE. Não permita que o usuário escolha ADMIN.
+- A finalização cria pedido, aplica cupom, registra pagamento pendente, cria entrega
+  e encerra o carrinho. O backend não possui integração com gateway de pagamento;
+  portanto, escolher cartão/PIX/dinheiro apenas registra a forma escolhida.
+- O formulário de endereço envia: idUsuario, cep, logradouro, numero, complemento,
+  bairro, cidade e estado. Se o seu models/endereco.js usar nomes diferentes,
+  ajuste somente o objeto endereco no arquivo js/carrinho.js para os nomes reais.
+- Os campos de CPF precisam passar na validação do backend.
+
+OBSERVAÇÃO
+A rota GET /carrinhos/:id/completo devolve os itens com o produto relacionado.
+O frontend usa essa resposta para montar o carrinho.

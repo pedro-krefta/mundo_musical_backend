@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mundo Musical | Entrar</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="auth-intro">
+      <a class="brand brand-light" href="index.html">♫ Mundo Musical</a>
+      <div>
+        <span class="eyebrow">SUA LOJA DE INSTRUMENTOS</span>
+        <h1>O som que combina com você começa aqui.</h1>
+        <p>Entre na sua conta ou crie seu cadastro para explorar os produtos.</p>
+      </div>
+      <span class="intro-note">Instrumentos, acessórios e inspiração.</span>
+    </section>
+
+    <section class="auth-card">
+      <div class="auth-tabs">
+        <button class="tab active" id="tabLogin" type="button">Entrar</button>
+        <button class="tab" id="tabCadastro" type="button">Criar conta</button>
+      </div>
+
+      <form id="formLogin">
+        <h2>Bem-vindo de volta!</h2>
+        <p class="muted">Acesse sua conta para continuar.</p>
+        <label>E-mail<input type="email" id="loginEmail" required autocomplete="email"></label>
+        <label>Senha<input type="password" id="loginSenha" required autocomplete="current-password"></label>
+        <button class="btn btn-primary full" type="submit">Entrar na loja</button>
+      </form>
+
+      <form id="formCadastro" class="hidden">
+        <h2>Crie sua conta</h2>
+        <p class="muted">Preencha os dados para começar a comprar.</p>
+        <div class="form-grid">
+          <label class="span-2">Nome completo<input id="cadNome" required></label>
+          <label class="span-2">E-mail<input type="email" id="cadEmail" required></label>
+          <label>CPF<input id="cadCpf" placeholder="000.000.000-00" required></label>
+          <label>Telefone<input id="cadTelefone" placeholder="(00) 00000-0000" required></label>
+          <label>Data de nascimento<input type="date" id="cadNascimento"></label>
+          <label>Senha<input type="password" id="cadSenha" minlength="6" required></label>
+        </div>
+        <button class="btn btn-primary full" type="submit">Cadastrar e entrar</button>
+      </form>
+      <p id="authMsg" class="message" aria-live="polite"></p>
+    </section>
+  </main>
+  <script src="js/api.js"></script>
+  <script src="js/index.js"></script>
+</body>
+</html>

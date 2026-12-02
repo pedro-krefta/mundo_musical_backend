@@ -3,6 +3,8 @@ const ItemCompraFornecedor = require('../models/itemcomprafornecedor')
 const Estoque = require('../models/estoque')
 const conn = require('../db/conn')
 
+const erroNegocio = (message) => Object.assign(new Error(message), { status: 400 })
+
 const cadastrar = async (req, res) => {
     const { itens, ...dadosCompra } = req.body
     const t = await conn.transaction()
@@ -11,7 +13,12 @@ const cadastrar = async (req, res) => {
 
         if (Array.isArray(itens) && itens.length > 0) {
             for (const item of itens) {
-                const { idProduto, quantidade, precoUnitario } = item
+                const { idProduto } = item
+                const quantidade = Number(item.quantidade)
+                const precoUnitario = Number(item.precoUnitario)
+
+                if (!Number.isInteger(quantidade) || quantidade < 1) throw erroNegocio('Quantidade inválida em um dos itens')
+                if (!Number.isFinite(precoUnitario) || precoUnitario < 0) throw erroNegocio('Preço unitário inválido em um dos itens')
 
                 await ItemCompraFornecedor.create({
                     idCompra: compra.codCompra,
@@ -20,10 +27,21 @@ const cadastrar = async (req, res) => {
                     precoUnitario
                 }, { transaction: t })
 
-                const estoque = await Estoque.findOne({ where: { idProduto }, transaction: t })
+                const estoque = await Estoque.findOne({
+                    where: { idProduto },
+                    transaction: t,
+                    lock: t.LOCK.UPDATE
+                })
                 if (estoque) {
                     estoque.quantidadeDisponivel += quantidade
                     await estoque.save({ transaction: t })
+                } else {
+                    // produto ainda sem estoque: cria já com a quantidade comprada
+                    await Estoque.create({
+                        idProduto,
+                        quantidadeDisponivel: quantidade,
+                        quantidadeMinima: 0
+                    }, { transaction: t })
                 }
             }
         }
@@ -36,9 +54,9 @@ const cadastrar = async (req, res) => {
 
         res.status(201).json({ message: 'Compra registrada com sucesso', compra: compraCompleta })
     } catch (err) {
-        await t.rollback()
+        if (!t.finished) await t.rollback()
         console.error('Erro ao registrar compra:', err)
-        res.status(500).json({ message: err.message || 'Erro ao registrar compra' })
+        res.status(err.status || 500).json({ message: err.status ? err.message : 'Erro ao registrar compra' })
     }
 }
 

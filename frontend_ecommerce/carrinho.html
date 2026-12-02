@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mundo Musical | Carrinho</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="loja.html">♫ Mundo Musical</a>
+    <nav><a href="loja.html">Continuar comprando</a><a href="pedidos.html">Meus pedidos</a></nav>
+    <div class="user-area"><span id="userName"></span><button id="logout" class="btn btn-outline btn-small">Sair</button></div>
+  </header>
+  <main class="container">
+    <div class="page-title"><span class="eyebrow">SUA COMPRA</span><h1>Carrinho</h1><p>Confira seus produtos e escolha onde deseja receber.</p></div>
+    <div class="checkout-layout">
+      <section class="panel">
+        <h2>Seus produtos</h2>
+        <div id="itensCarrinho"></div>
+        <p id="cartMsg" class="message"></p>
+      </section>
+      <aside class="panel summary">
+        <h2>Resumo do pedido</h2>
+        <div class="coupon-row"><input id="codigoCupom" placeholder="Código do cupom"><button id="aplicarCupom" class="btn btn-outline">Aplicar</button></div>
+        <p id="cupomMsg" class="message"></p>
+        <div class="total-line"><span>Subtotal</span><strong id="subtotal">R$ 0,00</strong></div>
+        <div class="total-line"><span>Desconto</span><strong id="desconto">R$ 0,00</strong></div>
+        <div class="total-line total-final"><span>Total</span><strong id="total">R$ 0,00</strong></div>
+        <hr>
+        <h3>Endereço de entrega</h3>
+        <div id="enderecos"></div>
+        <button id="mostrarEndereco" class="btn btn-outline full">+ Adicionar endereço</button>
+        <form id="formEndereco" class="hidden address-form">
+          <label>CEP<input id="cep" required></label>
+          <label>Logradouro / Rua<input id="logradouro" required></label>
+          <div class="form-grid">
+            <label>Número<input id="numero" required></label>
+            <label>Complemento<input id="complemento"></label>
+          </div>
+          <label>Bairro<input id="bairro" required></label>
+          <div class="form-grid">
+            <label>Cidade<input id="cidade" required></label>
+            <label>Estado (UF)<input id="estado" maxlength="2" required></label>
+          </div>
+          <button class="btn btn-primary full" type="submit">Salvar endereço</button>
+        </form>
+        <hr>
+        <h3>Forma de pagamento</h3>
+        <select id="formaPagamento" class="field">
+          <option value="CARTAO">Cartão</option>
+          <option value="PIX">PIX</option>
+          <option value="DINHEIRO">Dinheiro</option>
+        </select>
+        <button id="finalizar" class="btn btn-primary full checkout-btn">Finalizar compra</button>
+        <p class="tiny muted">O pagamento será registrado como pendente pelo backend. Esta tela não processa cobrança real.</p>
+      </aside>
+    </div>
+  </main>
+  <script src="js/api.js"></script>
+  <script src="js/carrinho.js"></script>
+</body>
+</html>

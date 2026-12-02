@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mundo Musical | Meus pedidos</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="loja.html">♫ Mundo Musical</a>
+    <nav><a href="loja.html">Loja</a><a href="carrinho.html">Carrinho</a><a class="nav-active" href="pedidos.html">Meus pedidos</a></nav>
+    <div class="user-area"><span id="userName"></span><button id="logout" class="btn btn-outline btn-small">Sair</button></div>
+  </header>
+  <main class="container">
+    <div class="page-title"><span class="eyebrow">ACOMPANHAMENTO</span><h1>Meus pedidos</h1><p>Acompanhe o andamento das suas compras.</p></div>
+    <p id="pedidosMsg" class="message"></p>
+    <section id="listaPedidos" class="orders-list"></section>
+  </main>
+  <script src="js/api.js"></script>
+  <script src="js/pedidos.js"></script>
+</body>
+</html>

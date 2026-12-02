@@ -1,6 +1,7 @@
 const Carrinho = require('../models/carrinho')
 const ItemCarrinho = require('../models/itemcarrinho')
 const Produto = require('../models/produto')
+const ImagemProduto = require('../models/imagemProduto')
 
 const criar = async (req, res) => {
     const { idUsuario } = req.body
@@ -65,7 +66,11 @@ const consultarCompleto = async (req, res) => {
             include: [{
                 model: ItemCarrinho,
                 as: 'itensDoCarrinho',
-                include: [{ model: Produto, as: 'produtoDoItemCarrinho' }]
+                include: [{
+                    model: Produto,
+                    as: 'produtoDoItemCarrinho',
+                    include: [{ model: ImagemProduto, as: 'imagensDoProduto' }]
+                }]
             }]
         })
         if (!carrinho) return res.status(404).json({ message: 'Carrinho não encontrado' })
